@@ -3,14 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Feroz Khan — Full-Stack Developer & Software Engineer specializing in Node.js, React, and AI-driven automation systems." />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#08090a" />
+    <meta name="description" content="Feroz Khan, software engineer at ZentelAI. Identity and single sign-on, APIs, integrations and AI agents in TypeScript, Node.js, NestJS and Next.js." />
+    <meta property="og:title" content="Feroz Khan, software engineer" />
+    <meta property="og:description" content="Identity, APIs, integrations and AI agents. 1,143 commits across 8 codebases since September 2025." />
+    <meta property="og:image" content="/profile-photo.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <title>Feroz Khan — Full-Stack Developer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <title>Feroz Khan</title>
   </head>
   <body>
+    <!-- Liquid glass refraction: low-frequency noise displaces whatever sits behind a .glass panel. -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="liquid" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="11" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="3" result="soft" />
+        <feDisplacementMap in="SourceGraphic" in2="soft" scale="46" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
