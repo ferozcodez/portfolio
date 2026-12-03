@@ -116,7 +116,8 @@ function FragmentRow({ row, weeks }) {
   )
 }
 
-export default function Activity() {
+// The activity content on its own, so the desk screen can show it too. `compact` tightens it for a window.
+export function ActivityBody({ compact = false }) {
   const s = useStats()
   const max = activity.repos[0].commits
   const figures = [
@@ -126,18 +127,17 @@ export default function Activity() {
     [s.busiest, `busiest month, ${s.busiestN} commits`]
   ]
   return (
-    <section id="activity" data-focus="far" className="relative band scroll-mt-16">
-      <div className="pointer-events-auto wrap glass p-6 sm:p-10 lg:p-14">
-        <h2 className="h2 max-w-[22ch]">{fmt(activity.total)} commits across {activity.repos.length} codebases since {s.since}</h2>
+    <>
+        <h2 className={compact ? 'text-[clamp(22px,2.6vw,32px)] font-semibold tracking-[-0.02em] leading-tight max-w-[26ch]' : 'h2 max-w-[22ch]'}>{fmt(activity.total)} commits across {activity.repos.length} codebases since {s.since}</h2>
         <p className="lede mt-4 max-w-[62ch]">
           Counted from my own git history on {parse(activity.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Most of it is private client work, so this shows when I shipped, not what.
         </p>
 
-        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 mt-10 border-t border-line pt-6">
+        <dl className={`grid grid-cols-2 ${compact ? '@[640px]:grid-cols-4 mt-6' : 'lg:grid-cols-4 mt-10'} gap-x-6 gap-y-5 border-t border-line pt-6`}>
           {figures.map(([v, l]) => (
             <div key={l}>
               <dt className="sr-only">{l}</dt>
-              <dd className="text-[clamp(26px,3.4vw,40px)] font-semibold tracking-[-0.02em] leading-none tabular-nums whitespace-nowrap">{v}</dd>
+              <dd className={`${compact ? 'text-[26px]' : 'text-[clamp(26px,3.4vw,40px)]'} font-semibold tracking-[-0.02em] leading-none tabular-nums whitespace-nowrap`}>{v}</dd>
               <dd className="text-mute text-[14px] mt-2">{l}</dd>
             </div>
           ))}
@@ -152,7 +152,7 @@ export default function Activity() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-10 mt-14">
+        <div className={`grid gap-10 ${compact ? 'mt-10' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] mt-14'}`}>
           <div>
             <h3 className="h3">By project</h3>
             <p className="text-mute mt-2 max-w-[40ch]">White marks a codebase I committed to in the last 60 days.</p>
@@ -183,6 +183,15 @@ export default function Activity() {
             </table>
           </div>
         </details>
+    </>
+  )
+}
+
+export default function Activity() {
+  return (
+    <section id="activity" data-focus="far" className="relative band scroll-mt-16">
+      <div className="pointer-events-auto wrap glass p-6 sm:p-10 lg:p-14">
+        <ActivityBody />
       </div>
     </section>
   )

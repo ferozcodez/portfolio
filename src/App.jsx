@@ -1,33 +1,22 @@
 import { Component, Suspense, lazy, useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
-import { ArrowDown, ArrowUpRight, Download, Mail, MapPin, Menu, Phone, X } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Download, Mail, MapPin, Menu, Monitor, Orbit, Phone, X } from 'lucide-react'
 import { PROFILE, PROJECTS, MORE_PROJECTS, EXPERIENCE, SKILLS } from './data/content.js'
 import activity from './data/activity.json'
 import Activity, { isActive } from './components/Activity.jsx'
 import { GithubIcon, LinkedinIcon } from './components/icons.jsx'
-import { startSmoothScroll } from './lib/scroll.js'
+import Strip, { AXIS, axisLabel, REPOS } from './components/Strip.jsx'
+import { openDeskTab, useMode } from './lib/mode.js'
+import { scrollToTop, startSmoothScroll } from './lib/scroll.js'
 
 const World = lazy(() => import('./components/World.jsx'))
-const REPOS = Object.fromEntries(activity.repos.map(r => [r.name, r]))
+const Desk = lazy(() => import('./components/desk/Desk.jsx'))
 const NODE_LABEL = {
   estimator: 'Estimator', latch: 'Latch', commons: 'Commons', 'mission-control': 'Mission Control',
   field: 'Field', giftease: 'GiftEase', tasker: 'Tasker', flows: 'Node-RED flows'
 }
 const LINKS = [['work', 'Work'], ['activity', 'Activity'], ['about', 'About'], ['stack', 'Stack'], ['contact', 'Contact']]
 
-// Every month from the first commit to today, so all project strips share one time axis.
-const AXIS = (() => {
-  let [y, m] = Object.keys(activity.days)[0].split('-').map(Number)
-  const [ey, em] = activity.generated.split('-').map(Number)
-  const out = []
-  while (y < ey || (y === ey && m <= em)) {
-    out.push(`${y}-${String(m).padStart(2, '0')}`)
-    if (++m > 12) { m = 1; y++ }
-  }
-  return out
-})()
-const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const axisLabel = ym => `${MONTH[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`
 
 const rise = {
   initial: { opacity: 0, y: 28 },
@@ -36,7 +25,22 @@ const rise = {
   transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] }
 }
 
-function Nav() {
+// Space (the solar system) or Desk (a computer on a desk). Same content, two ways to explore it.
+function ModeSwitch({ mode, setMode, compact = false }) {
+  const options = [['space', Orbit, 'Space'], ['desk', Monitor, 'Desk']]
+  return (
+    <div role="radiogroup" aria-label="Portfolio style" className="glass !rounded-full p-1 flex gap-0.5">
+      {options.map(([m, Icon, label]) => (
+        <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)} title={`${label} mode`}
+          className={`inline-flex items-center gap-1.5 h-7 rounded-full text-[13px] font-medium transition-colors ${compact ? 'px-2.5' : 'px-3'} ${mode === m ? 'bg-ink text-ground' : 'text-mute hover:text-ink'}`}>
+          <Icon className="w-3.5 h-3.5" /><span className={compact ? 'sr-only' : ''}>{label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Nav({ mode, setMode }) {
   const [solid, setSolid] = useState(false)
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -45,28 +49,39 @@ function Nav() {
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
   }, [])
+  // In desk mode the links open the matching tab on the computer's screen instead of scrolling.
+  const follow = id => e => {
+    setOpen(false)
+    if (mode !== 'desk') return
+    e.preventDefault()
+    openDeskTab(id === 'top' ? null : id)
+  }
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid || open ? 'glass-bar' : ''}`}>
-      <nav className="wrap flex items-center justify-between h-16 px-[max(5vw,16px)] xl:px-0">
-        <a href="#top" aria-label="feroz.codes, back to top" className="font-semibold tracking-[-0.01em] text-[16px] flex items-center gap-2.5">
+    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${solid || open || mode === 'desk' ? 'glass-bar' : ''}`}>
+      <nav className="wrap flex items-center justify-between gap-4 h-16 px-[max(5vw,16px)] xl:px-0">
+        <a href="#top" onClick={follow('top')} aria-label="feroz.codes, back to top" className="font-semibold tracking-[-0.01em] text-[16px] flex items-center gap-2.5">
           <img src="/favicon.svg" alt="" className="w-7 h-7 rounded-[8px]" />
           <span>feroz<span className="text-mute">.codes</span></span>
         </a>
-        <ul className="hidden md:flex items-center gap-7 text-[15px] text-mute">
-          {LINKS.map(([id, label]) => <li key={id}><a href={`#${id}`} className="hover:text-ink transition-colors">{label}</a></li>)}
+        <ul className="hidden lg:flex items-center gap-7 text-[15px] text-mute">
+          {LINKS.map(([id, label]) => <li key={id}><a href={`#${id}`} onClick={follow(id)} className="hover:text-ink transition-colors">{label}</a></li>)}
         </ul>
-        <a href={PROFILE.resume} download className="hidden md:inline-flex btn btn-line glass !rounded-full !min-h-9 !px-4 !text-[14px]">
-          <Download className="w-4 h-4" /> Résumé
-        </a>
-        <button className="md:hidden -mr-2 p-2.5" onClick={() => setOpen(v => !v)} aria-label="Menu" aria-expanded={open}>
-          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+        <div className="flex items-center gap-2.5">
+          <span className="hidden sm:block"><ModeSwitch mode={mode} setMode={setMode} /></span>
+          <span className="sm:hidden"><ModeSwitch mode={mode} setMode={setMode} compact /></span>
+          <a href={PROFILE.resume} download className="hidden md:inline-flex btn btn-line glass !rounded-full !min-h-9 !px-4 !text-[14px]">
+            <Download className="w-4 h-4" /> Résumé
+          </a>
+          <button className="lg:hidden -mr-2 p-2.5" onClick={() => setOpen(v => !v)} aria-label="Menu" aria-expanded={open}>
+            {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </nav>
       <AnimatePresence>
         {open && (
-          <motion.ul initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="md:hidden px-[max(5vw,16px)] pb-6 text-[18px]">
+          <motion.ul initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="lg:hidden px-[max(5vw,16px)] pb-6 text-[18px]">
             {LINKS.map(([id, label]) => (
-              <li key={id} className="border-b border-line"><a href={`#${id}`} onClick={() => setOpen(false)} className="block py-3.5">{label}</a></li>
+              <li key={id} className="border-b border-line"><a href={`#${id}`} onClick={follow(id)} className="block py-3.5">{label}</a></li>
             ))}
             <li className="pt-5"><a href={PROFILE.resume} download className="btn btn-signal"><Download className="w-4 h-4" /> Résumé</a></li>
           </motion.ul>
@@ -103,13 +118,13 @@ function ScrollCue() {
 
 function Hero() {
   return (
-    <section id="top" data-focus="overview" data-side="left" className="relative min-h-[100svh] flex flex-col justify-end band !pb-10 pointer-events-none">
+    <section id="top" data-focus="overview" data-side="left" className="relative min-h-[100svh] flex flex-col justify-end band !pb-10 max-[899px]:!pt-[42svh] pointer-events-none">
       <div className="wrap w-full grid min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 items-end">
         <div className="pointer-events-auto">
           <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.7 }}
             className="inline-flex items-center gap-2 text-[14px] text-ink/85 px-3 py-1.5 glass !rounded-full">
             <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-live animate-ping opacity-50" /><span className="relative w-2 h-2 rounded-full bg-live" /></span>
-            Software Engineer at ZentelAI <span className="text-mute">·</span> Open to new opportunities
+            <span className="hidden sm:inline">Software Engineer at ZentelAI <span className="text-mute">·</span> </span><span className="sm:hidden">ZentelAI <span className="text-mute">·</span> </span>Open to new opportunities
           </motion.p>
           <h1 className="mt-6 text-[clamp(52px,7.8vw,120px)] font-semibold leading-[0.9] tracking-[-0.045em]" aria-label={PROFILE.name}>
             {PROFILE.name.split(' ').map((word, wi, words) => (
@@ -128,7 +143,7 @@ function Hero() {
           </h1>
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 0.8 }}
             className="mt-6 flex items-center gap-3 text-[clamp(19px,1.9vw,24px)] font-medium tracking-[-0.01em] text-ink">
-            <span className="h-px w-8 bg-gradient-to-r from-[#ffb070] to-transparent" aria-hidden />
+            <span className="hidden sm:block h-px w-8 shrink-0 bg-gradient-to-r from-[#ffb070] to-transparent" aria-hidden />
             Full-stack engineer for identity, APIs and AI agents
           </motion.p>
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3, duration: 0.8 }}
@@ -153,28 +168,12 @@ function Hero() {
               <li className="flex items-center gap-2"><span className="dot-planet" aria-hidden />Planets: products</li>
               <li className="flex items-center gap-2"><span className="dot-moon" aria-hidden />Moons: projects that run on them</li>
             </ul>
-            <p className="mt-2">Sized by commits since {axisLabel(AXIS[0])}. Hover a planet to see its moons; click to fly in.</p>
+            <p className="mt-2">Sized by commits since {axisLabel(AXIS[0])}. Hover or tap a planet to see its moons and fly in.</p>
           </motion.div>
         </div>
       </div>
       <ScrollCue />
     </section>
-  )
-}
-
-function Strip({ months }) {
-  const max = Math.max(...AXIS.map(m => months[m] || 0))
-  return (
-    <div>
-      <div className="flex items-end gap-[3px] h-10" aria-hidden>
-        {AXIS.map(m => {
-          const n = months[m] || 0
-          return <span key={m} title={`${axisLabel(m)}: ${n}`} className={`flex-1 rounded-[2px] ${n ? 'bg-white/75' : 'bg-white/10'}`}
-            style={{ height: n ? `${Math.max(10, (n / max) * 100)}%` : '2px' }} />
-        })}
-      </div>
-      <div className="flex justify-between text-[13px] text-mute mt-1.5"><span>{axisLabel(AXIS[0])}</span><span>{axisLabel(AXIS[AXIS.length - 1])}</span></div>
-    </div>
   )
 }
 
@@ -364,28 +363,41 @@ export default function App() {
     window.addEventListener('pointermove', move, { passive: true })
     return () => window.removeEventListener('pointermove', move)
   }, [])
+  const [mode, setMode] = useMode()
+  // Coming back from the desk, start the flight from the top.
+  useEffect(() => { if (mode === 'space') scrollToTop() }, [mode])
   return (
     <MotionConfig reducedMotion="user">
-      <SceneBoundary>
-        <Suspense fallback={null}>
-          <World still={still} />
-        </Suspense>
-      </SceneBoundary>
-      <Nav />
-      <main className="relative z-10 pointer-events-none">
-        <Hero />
-        <Work />
-        <Activity />
-        <About />
-        <Stack />
-        <Contact />
-      </main>
-      <footer className="relative z-10 bg-[#070809] text-mute text-[14px] px-[max(5vw,16px)] py-8">
-        <div className="wrap flex flex-wrap justify-between gap-3">
-          <span>© {new Date().getFullYear()} Feroz Khan</span>
-          <span>Built with React Three Fiber. Commit data refreshed {activity.generated}.</span>
-        </div>
-      </footer>
+      <Nav mode={mode} setMode={setMode} />
+      {mode === 'desk' ? (
+        <SceneBoundary>
+          <Suspense fallback={null}>
+            <Desk still={still} onSpace={() => setMode('space')} />
+          </Suspense>
+        </SceneBoundary>
+      ) : (
+        <>
+          <SceneBoundary>
+            <Suspense fallback={null}>
+              <World still={still} />
+            </Suspense>
+          </SceneBoundary>
+          <main className="relative z-10 pointer-events-none">
+            <Hero />
+            <Work />
+            <Activity />
+            <About />
+            <Stack />
+            <Contact />
+          </main>
+          <footer className="relative z-10 bg-[#070809] text-mute text-[14px] px-[max(5vw,16px)] py-8">
+            <div className="wrap flex flex-wrap justify-between gap-3">
+              <span>© {new Date().getFullYear()} Feroz Khan</span>
+              <span>Built with React Three Fiber. Commit data refreshed {activity.generated}.</span>
+            </div>
+          </footer>
+        </>
+      )}
     </MotionConfig>
   )
 }

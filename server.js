@@ -25,12 +25,12 @@ app.use(helmet({
 
 app.use(compression())
 
+// Only Vite's hashed files under /assets never change, so only they are cached for a year.
+// Everything else (index.html, the résumé PDF, photo, favicon) is revalidated so updates show up straight away.
 app.use(express.static(path.join(__dirname, 'dist'), {
-  maxAge: '1y',
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('index.html')) {
-      res.setHeader('Cache-Control', 'no-cache')
-    }
+    const hashed = filePath.includes(`${path.sep}assets${path.sep}`)
+    res.setHeader('Cache-Control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache')
   }
 }))
 

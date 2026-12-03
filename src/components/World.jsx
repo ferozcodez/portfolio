@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer, Stars } from '@react-three/drei'
+import { Environment, Lightformer, PerformanceMonitor, Stars } from '@react-three/drei'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import activity from '../data/activity.json'
@@ -148,7 +148,8 @@ function Rig({ graph, shared, labels, still }) {
     if (wide) out.look.addScaledVector(v.right, (side === 'right' ? 1 : -1) * halfH * aspect * (n ? 0.42 : 0.5))
     // Overview: aim a little low so the whole system, outer orbit included, sits higher in the frame.
     if (wide && !n) out.look.addScaledVector(v.up, -halfH * 0.14)
-    else out.look.addScaledVector(v.up, -halfH * 0.42)
+    // Phone: the subject sits in the top part of the screen, above the text. The overview goes higher still, above the hero.
+    else out.look.addScaledVector(v.up, -halfH * (n ? 0.42 : 0.56))
   }
 
   const place = (el, p) => {
@@ -458,18 +459,27 @@ function Nebula() {
   )
 }
 
+// Compile every shader once at start, so a planet coming into view for the first time doesn't stall the scroll.
+export function Precompile() {
+  const { gl, scene, camera } = useThree()
+  useEffect(() => { gl.compileAsync ? gl.compileAsync(scene, camera) : gl.compile(scene, camera) }, [gl, scene, camera])
+  return null
+}
+
 export default function World({ still }) {
   const graph = useGraph()
   const shared = useMemo(() => ({ weights: {}, far: 0, overview: 1, hover: null }), [])
   const labels = useRef({})
   const [ready, setReady] = useState(false)
   const [root] = useState(() => document.getElementById('root'))
+  // Drop the resolution if the device can't keep up, and raise it again when it can.
+  const [dpr, setDpr] = useState(1.5)
 
   return (
     <>
       <div data-world className="fixed inset-0 z-0 transition-opacity duration-[1400ms]" style={{ opacity: ready ? 1 : 0 }} aria-hidden>
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={dpr}
           camera={{ position: [0, 3, 26], fov: 40, near: 0.1, far: 120 }}
           gl={{ antialias: false, powerPreference: 'high-performance' }}
           eventSource={root}
@@ -491,7 +501,9 @@ export default function World({ still }) {
           <Motion graph={graph} still={still} />
           <System graph={graph} shared={shared} still={still} />
           <Rig graph={graph} shared={shared} labels={labels} still={still} />
-          <EffectComposer multisampling={4}>
+          <Precompile />
+          <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
+          <EffectComposer multisampling={2}>
             <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.8} luminanceSmoothing={0.3} radius={0.75} />
             <Vignette offset={0.3} darkness={0.7} />
           </EffectComposer>
