@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feroz Khan – Software Engineer – Résumé</title>
+<meta name="author" content="Feroz Khan">
+<!-- Source for public/FEROZ_KHAN_Resume.pdf. Rebuild with: npm run resume
+     ATS rules kept on purpose: one column, standard section names, real text (no images, icons, tables or text boxes),
+     no ligatures, dates on the same line as the title, plain "Label: value" skill lines. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 14mm 16mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #16181d; --soft: #4a4f59; --mute: #6b707a; --accent: #1d4ed8; --rule: #cfd4db; }
+  body {
+    font: 9.4pt/1.42 "Inter", "Segoe UI", Arial, sans-serif; color: var(--ink);
+    font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  header { padding-bottom: 11px; border-bottom: 1px solid var(--rule); text-align: center; }
+  h1 { font-size: 23pt; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+  .title { font-size: 11pt; font-weight: 500; color: var(--accent); margin-top: 3px; }
+  .contact { margin-top: 5px; font-size: 9pt; color: var(--soft); line-height: 1.6; }
+  .contact + .contact { margin-top: 0; }
+  .contact span { white-space: nowrap; }
+  .contact span + span::before { content: "|"; color: #b8bcc4; margin: 0 7px; }
+
+  h2 {
+    font-size: 9.5pt; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent);
+    margin: 13px 0 7px; padding-bottom: 4px; border-bottom: 1px solid var(--rule);
+    break-after: avoid;
+  }
+  .summary { color: #2a2e36; }
+
+  /* Label column and value column line up on every row. */
+  .skills p { display: grid; grid-template-columns: 11.4em 1fr; column-gap: 8px; margin-top: 2px; }
+  .skills p b { font-weight: 600; white-space: nowrap; }
+
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .row h3 { font-size: 10.6pt; font-weight: 600; }
+  .row h3 .org { font-weight: 400; color: var(--soft); }
+  .date { font-size: 9pt; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .where { font-size: 9pt; color: var(--mute); margin-top: 1px; }
+
+  /* Native bullets (plain list markup for ATS), hanging so wrapped lines align with the text above. */
+  ul { margin: 4px 0 0 0; padding-left: 13px; }
+  li { margin-top: 2.5px; padding-left: 1px; }
+  li::marker { color: #8b919b; }
+  li b { font-weight: 600; }
+
+  /* A project may continue on the next page, but its title stays with its overview and no bullet splits. */
+  .row, .overview { break-after: avoid; }
+  li, .tech { break-inside: avoid; }
+  li:last-child, .tech { break-before: avoid; }
+  .proj { margin-top: 9px; }
+  h2 + .proj { margin-top: 0; }
+  .overview { margin-top: 2px; color: #2a2e36; }
+  .tech { margin-top: 3px; font-size: 8.8pt; color: var(--mute); }
+  .tech b { font-weight: 600; color: var(--soft); }
+
+
+  .other p { margin-top: 3px; }
+  .other b { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Feroz Khan</h1>
+  <p class="title">Software Engineer | Full Stack, Identity and AI Agents</p>
+  <p class="contact"><span>Udupi, Karnataka, India</span><span>+91 81237 22610</span><span><a href="mailto:feroz.codes@gmail.com">feroz.codes@gmail.com</a></span></p>
+  <p class="contact"><span>Portfolio: <a href="https://feroz.codes">feroz.codes</a></span><span><a href="https://www.linkedin.com/in/ferozcodez">linkedin.com/in/ferozcodez</a></span><span><a href="https://github.com/ferozcodez">github.com/ferozcodez</a></span></p>
+</header>
+
+<h2>Summary</h2>
+<p class="summary">Full-stack software engineer with 1+ year of production experience in TypeScript across Next.js, NestJS and Node.js. I build single sign-on and identity, multi-tenant APIs, third-party integrations and AI agents for enterprise clients, and I treat security as part of the feature, not an afterthought.</p>
+
+<h2>Skills</h2>
+<div class="skills">
+  <p><b>Languages:</b> <span>TypeScript, JavaScript, SQL</span></p>
+  <p><b>Frontend:</b> <span>React 19, Next.js, Tailwind CSS, Tauri, Three.js</span></p>
+  <p><b>Backend:</b> <span>Node.js, NestJS, Prisma, REST APIs, Server-Sent Events, Node-RED</span></p>
+  <p><b>Databases:</b> <span>PostgreSQL, MySQL, row-level security, migrations</span></p>
+  <p><b>Identity and Security:</b> <span>OAuth 2.0, OpenID Connect, SCIM, JWT, DPoP, TOTP, OWASP Top 10</span></p>
+  <p><b>AI:</b> <span>Claude API, OpenAI, MCP servers, agent loops, tool use, prompt-injection defence</span></p>
+  <p><b>Integrations:</b> <span>Twilio, AWS SES and S3, Microsoft Graph, HubSpot, Google Workspace, Auth0</span></p>
+  <p><b>DevOps and Testing:</b> <span>Git, Docker, CI/CD with GitHub Actions, Railway, OpenTelemetry, Vitest, Playwright</span></p>
+</div>
+
+<h2>Experience</h2>
+<div class="job">
+  <div class="row"><h3>Software Engineer <span class="org">– Zentelligence Tech India (ZentelAI)</span></h3><span class="date">Oct 2025 – Present</span></div>
+  <p class="where">Chennai, India | Internal products and client work for Barkley OKRP (US)</p>
+  <ul>
+    <li>Designed and built <b>Latch</b>, the company’s OpenID Connect single sign-on (SSO) service, and moved internal apps onto it</li>
+    <li>Building <b>Estimator Tool</b> for Barkley: estimates, scenario comparison and Direct Margin on Next.js, NestJS and PostgreSQL</li>
+    <li>Owned Domain D of <b>BOKRP Mission Control</b>, Barkley’s multi-agent AI platform: orchestration, streaming and backend security</li>
+    <li>Built the WhatsApp, SMS and email channels of <b>Zentellium Field</b>, the platform that runs our AI agents</li>
+    <li>Took <b>GiftEase</b> from onboarding to public launch, including recommendations, calendar and AI reminders</li>
+    <li>Fixed <b>22 security vulnerabilities (5 critical: IDOR, SSRF, auth bypass)</b> and added rate limiting across <b>65+ APIs</b></li>
+  </ul>
+</div>
+
+<h2>Projects</h2>
+
+<div class="proj">
+  <div class="row"><h3>Estimator Tool <span class="org">– Barkley OKRP</span></h3><span class="date">Nov 2026 – Present</span></div>
+  <p class="overview">Agency estimating app: build client estimates from workstreams, roles and hours, compare scenarios and approve by margin.</p>
+  <ul>
+    <li>Monorepo with Next.js UI, NestJS API, a pure calculation package and shared Zod contracts</li>
+    <li>Direct Margin with Finance-only rate cards and approval routed by margin tier</li>
+    <li>Publish and withdraw jobs to the integration service with retries and live sync status</li>
+    <li>HubSpot deal import, workbook import, edit locks, snapshots and OpenTelemetry tracing</li>
+  </ul>
+  <p class="tech"><b>Tech:</b> Next.js, NestJS, PostgreSQL, Zod, Playwright, Railway</p>
+</div>
+
+<div class="proj">
+  <div class="row"><h3>Latch – Identity and Single Sign-On <span class="org">– ZentelAI</span></h3><span class="date">Sep 2026 – Nov 2026</span></div>
+  <p class="overview">OpenID Connect provider for every ZentelAI app: holds organizations, decides who can open which app and issues short-lived signed tokens.</p>
+  <ul>
+    <li>Enterprise sign-in through the customer’s own identity provider, with SCIM and Google directory sync</li>
+    <li>Refresh-token rotation, back-channel logout, TOTP two-step sign-in and DPoP-bound tokens</li>
+    <li>Agent access: consent screen and scoped tokens so AI assistants can act on a user’s behalf</li>
+    <li>Admin console for users, organizations, invitations and app deployments, protected by CSRF guards</li>
+  </ul>
+  <p class="tech"><b>Tech:</b> Next.js, TypeScript, Prisma, PostgreSQL, OIDC, SCIM</p>
+</div>
+
+<div class="proj">
+  <div class="row"><h3>BOKRP Mission Control <span class="org">– Barkley OKRP</span></h3><span class="date">Apr 2026 – Aug 2026</span></div>
+  <p class="overview">Multi-agent AI platform for the client’s teams. I owned Domain D: conversations, agent orchestration and backend security.</p>
+  <ul>
+    <li>Agent orchestration with tool-use loops, intent-aware task decomposition and SSE streaming</li>
+    <li>Auth hardening: role versioning, per-device session revocation and token-anomaly scoring</li>
+    <li>Row-level tenant isolation, GDPR export and purge, idempotency keys on writes</li>
+    <li>Four-layer prompt-injection defence mapped to the OWASP Top 10 for LLM applications</li>
+  </ul>
+  <p class="tech"><b>Tech:</b> NestJS, TypeScript, PostgreSQL (RLS), SSE, LLM agents</p>
+</div>
+
+<div class="proj">
+  <div class="row"><h3>Commons Desktop – AI Work Assistant <span class="org">– ZentelAI</span></h3><span class="date">Oct 2026 – Nov 2026</span></div>
+  <p class="overview">Desktop and Android assistant that knows who is asking and can act in every company app the user can open.</p>
+  <ul>
+    <li>Agent loop with a tool search index, so one assistant scales across many connected apps</li>
+    <li>Claude or OpenAI selectable per user, with monthly usage limits and an activity log</li>
+    <li>Apps connected through Latch single sign-on; time logging into Tasker from the command bar</li>
+  </ul>
+  <p class="tech"><b>Tech:</b> Tauri 2, React 19, TypeScript, Claude API, OpenAI API</p>
+</div>
+
+<div class="proj">
+  <div class="row"><h3>Zentellium Field – AI Agent Platform <span class="org">– ZentelAI</span></h3><span class="date">Feb 2026 – Apr 2026</span></div>
+  <p class="overview">Platform that puts AI agents on WhatsApp, SMS and email, including the GiftEase agent for managing gifts by text.</p>
+  <ul>
+    <li>WhatsApp, SMS and Microsoft Graph email channels behind HMAC-verified Twilio webhooks</li>
+    <li>Per-sender concurrency, message chunking and identity resolution across channels</li>
+    <li>Per-tenant LLM keys with token usage tracking; tenant switching by JWT re-issue</li>
+  </ul>
+  <p class="tech"><b>Tech:</b> Node.js, TypeScript, Twilio, Microsoft Graph, OpenAI, Docker</p>
+</div>
+
+<div class="proj">
+  <div class="row"><h3>GiftEase – AI Gift Management Platform <span class="org">– ZentelAI</span></h3><span class="date">Sep 2025 – Sep 2026</span></div>
+  <p class="overview">Consumer web app for remembering occasions and choosing gifts. My largest codebase, taken from onboarding to launch.</p>
+  <ul>
+    <li>Multi-step onboarding with validation that cut duplicate sign-ups</li>
+    <li>Global calendar with time zones and public holidays, driving email and SMS reminders (Node-RED, AWS SES, Twilio)</li>
+    <li>OpenAI parsing of SMS replies and service APIs connecting GiftEase to the agent platform</li>
+    <li>Launch security: Snyk remediation, DOM XSS fixes and email delivery logging in the admin UI</li>
+  </ul>
+  <p class="tech"><b>Tech:</b> Next.js, TypeScript, Prisma, MySQL, AWS SES, Twilio, Node-RED</p>
+</div>
+
+<div class="proj other">
+  <div class="row"><h3>Tasker – Timesheets <span class="org">– ZentelAI</span></h3><span class="date">Sep 2026 – Nov 2026</span></div>
+  <p class="overview">Time entries, project and team timesheets and scheduled report emails, plus ten MCP tools so people can log time by chat.</p>
+  <p class="tech"><b>Tech:</b> Next.js, Prisma, MCP</p>
+</div>
+
+<h2>Education</h2>
+<div class="row"><h3>B.E. Information Science and Engineering <span class="org">– NMAM Institute of Technology, Nitte</span></h3><span class="date">2020 – 2023</span></div>
+
+<h2>Languages</h2>
+<p>English, Hindi, Kannada, Urdu (fluent); Tamil, Malayalam (conversational)</p>
+
+</body>
+</html>

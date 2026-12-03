@@ -1,1 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#g)"/><text x="50" y="68" font-family="Inter,sans-serif" font-size="56" font-weight="800" text-anchor="middle" fill="white">F</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <!-- Sunlit from the upper right, like the planets on the site -->
+    <radialGradient id="planet" cx="0.7" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#f7e6c4"/>
+      <stop offset="0.42" stop-color="#d39a5c"/>
+      <stop offset="0.78" stop-color="#6e4122"/>
+      <stop offset="1" stop-color="#1c0f07"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" x2="1">
+      <stop offset="0" stop-color="#5a3a20"/>
+      <stop offset="0.55" stop-color="#f1dcb4"/>
+      <stop offset="1" stop-color="#9a6a42"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="32" cy="32" r="15"/></clipPath>
+    <clipPath id="front"><rect x="0" y="33" width="64" height="31"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#08090a"/>
+  <circle cx="10" cy="12" r="1" fill="#fff" opacity=".7"/>
+  <circle cx="54" cy="52" r=".9" fill="#fff" opacity=".5"/>
+  <circle cx="51" cy="10" r=".7" fill="#fff" opacity=".45"/>
+  <g transform="rotate(-20 32 33)">
+    <ellipse cx="32" cy="33" rx="27" ry="7.5" fill="none" stroke="url(#ring)" stroke-width="3.2" opacity=".85"/>
+  </g>
+  <circle cx="32" cy="32" r="15" fill="url(#planet)"/>
+  <g clip-path="url(#disc)" opacity=".28" fill="none" stroke="#5a3418" stroke-width="2">
+    <path d="M14 26 Q32 22 50 26"/>
+    <path d="M14 34 Q32 30 50 34"/>
+  </g>
+  <g transform="rotate(-20 32 33)">
+    <ellipse cx="32" cy="33" rx="27" ry="7.5" fill="none" stroke="url(#ring)" stroke-width="3.2" clip-path="url(#front)"/>
+  </g>
+</svg>
